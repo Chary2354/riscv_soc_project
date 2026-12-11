@@ -1,0 +1,236 @@
+========== PROJECT RTL MODULES ==========
+1:module bus_interconnect (
+1:module memory_interface (
+1:module i2c (
+1:module gpio (
+1:module timer (
+1:module spi (
+1:module uart (
+1:module pipeline_regs (
+1:module immediate_generator (
+1:module control_unit (
+1:module ex_stage (
+1:module hazard_detection (
+1:module pipelined_cpu (
+1:module branch_unit (
+1:module forwarding_unit (
+1:module wb_stage (
+1:module if_stage (
+1:module mem_stage (
+1:module csr_interrupt (
+1:module id_stage (
+1:module regfile (
+1:module alu (
+1:module decoder (
+1:module program_counter (
+1:module mac_accelerator (
+1:module soc_top (
+
+========== SOC TOP MODULE ==========
+module soc_top (
+    input  logic        clk,
+    input  logic        rst,
+
+    // UART
+    output logic        uart_tx,
+    input  logic        uart_rx,
+
+    // SPI
+    output logic        spi_sclk,
+    output logic        spi_mosi,
+    input  logic        spi_miso,
+    output logic        spi_cs,
+
+    // I2C
+    output logic        i2c_scl,
+    output logic        i2c_sda_out,
+    input  logic        i2c_sda_in,
+
+    // GPIO
+    input  logic [7:0]  gpio_in,
+    output logic [7:0]  gpio_out,
+
+    // Timer
+    output logic        timer_irq,
+
+    // MAC
+    output logic [63:0] mac_result,
+    output logic        mac_done
+);
+
+    // =========================================================
+    // CPU memory interface
+    // =========================================================
+
+    logic        mem_read;
+    logic        mem_write;
+    logic [31:0] mem_address;
+    logic [31:0] mem_write_data;
+    logic [31:0] mem_read_data;
+
+    logic [31:0] debug_pc;
+    logic [31:0] debug_wb_data;
+    logic [4:0]  debug_wb_rd;
+    logic        debug_wb_reg_write;
+
+    // =========================================================
+    // CPU
+    // =========================================================
+
+    pipelined_cpu cpu (
+        .clk               (clk),
+        .rst               (rst),
+        .mem_read          (mem_read),
+        .mem_write         (mem_write),
+        .mem_address       (mem_address),
+        .mem_write_data    (mem_write_data),
+        .mem_read_data     (mem_read_data),
+        .debug_pc          (debug_pc),
+        .debug_wb_data     (debug_wb_data),
+        .debug_wb_rd       (debug_wb_rd),
+        .debug_wb_reg_write(debug_wb_reg_write)
+    );
+
+    // =========================================================
+    // BUS INTERCONNECT
+    // =========================================================
+
+    logic ram_sel;
+    logic uart_sel;
+    logic spi_sel;
+    logic i2c_sel;
+    logic gpio_sel;
+    logic timer_sel;
+    logic accel_sel;
+
+    bus_interconnect bus (
+        .address   (mem_address),
+        .mem_read  (mem_read),
+        .mem_write (mem_write),
+
+        .ram_sel   (ram_sel),
+        .uart_sel  (uart_sel),
+        .spi_sel   (spi_sel),
+        .i2c_sel   (i2c_sel),
+        .gpio_sel  (gpio_sel),
+        .timer_sel (timer_sel),
+        .accel_sel (accel_sel)
+    );
+
+    // =========================================================
+    // RAM
+    // =========================================================
+
+    logic [31:0] ram_read_data;
+    logic        ram_ready;
+
+    memory_interface ram (
+        .clk       (clk),
+        .rst       (rst),
+        .mem_read  (ram_sel && mem_read),
+        .mem_write (ram_sel && mem_write),
+        .address   (mem_address),
+        .write_data(mem_write_data),
+        .read_data (ram_read_data),
+        .ready     (ram_ready)
+    );
+
+    // =========================================================
+    // UART
+    // =========================================================
+
+    logic [31:0] uart_read_data;
+
+    uart uart_peripheral (
+        .clk   (clk),
+        .reset (rst),
+        .cs    (uart_sel),
+        .we    (mem_write),
+        .wdata (mem_write_data),
+        .rdata (uart_read_data),
+        .tx    (uart_tx),
+        .rx    (uart_rx)
+    );
+
+    // =========================================================
+    // SPI
+    // =========================================================
+
+    logic [31:0] spi_read_data;
+
+    spi spi_peripheral (
+        .clk    (clk),
+        .reset  (rst),
+        .cs     (spi_sel),
+        .we     (mem_write),
+        .wdata  (mem_write_data),
+        .rdata  (spi_read_data),
+        .sclk   (spi_sclk),
+        .mosi   (spi_mosi),
+        .miso   (spi_miso),
+        .spi_cs (spi_cs)
+    );
+
+    // =========================================================
+    // I2C
+    // =========================================================
+
+    logic [31:0] i2c_read_data;
+
+    i2c i2c_peripheral (
+        .clk     (clk),
+        .reset   (rst),
+        .cs      (i2c_sel),
+        .we      (mem_write),
+        .wdata   (mem_write_data),
+        .rdata   (i2c_read_data),
+        .scl     (i2c_scl),
+        .sda_out (i2c_sda_out),
+        .sda_in  (i2c_sda_in)
+    );
+
+    // =========================================================
+    // GPIO
+    // =========================================================
+
+    logic [31:0] gpio_read_data;
+
+    gpio gpio_peripheral (
+        .clk      (clk),
+        .reset    (rst),
+        .cs       (gpio_sel),
+        .we       (mem_write),
+        .wdata    (mem_write_data),
+        .rdata    (gpio_read_data),
+        .gpio_in  (gpio_in),
+        .gpio_out (gpio_out)
+    );
+
+    // =========================================================
+
+========== FINAL PHYSICAL METRICS ==========
+design__instance__count: 1361
+design__instance__area: 1981.9
+timing__setup__ws: 1.6087660547968352
+timing__hold__ws: 2.2365181450970497
+route__drc_errors: 0
+magic__drc_error__count: 0
+klayout__drc_error__count: 0
+design__xor_difference__count: 0
+
+========== SIMULATION RESULT ==========
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+
+--------------------------------------------
+FINAL SOC RESULTS
+--------------------------------------------
+GPIO OUT  = 55
+TIMER IRQ  = 0
+MAC RESULT =                    0
+--------------------------------------------
+/tmp/full_soc_wave_tb.sv:251: $finish called at 315000 (1ps)

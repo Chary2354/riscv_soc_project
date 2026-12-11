@@ -1,0 +1,28 @@
+# Simulation executables
+*_sim
+sim/*_sim
+
+# Temporary waveform files
+*.vcd
+*.fst
+
+# Temporary logs
+*.log
+
+# Editor and operating-system files
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Python cache
+__pycache__/
+*.pyc
+
+# OpenLane temporary run data
+openlane/soc_top/runs/*/tmp/
+
+# Preserve final simulation evidence
+!sim/full_soc_run.log
+!reports/simulation/full_soc_run.log
+!sim/full_soc.vcd

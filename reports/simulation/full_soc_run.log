@@ -1,0 +1,44 @@
+VCD info: dumpfile sim/full_soc.vcd opened for output.
+
+--------------------------------------------
+FULL SOC TEST STARTED
+x10 = 10003000 (GPIO BASE)
+Expected GPIO DATA = 55
+--------------------------------------------
+WB: rd=x1 data=00000055
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+EX STORE DEBUG: rs2=x1 ex_rs2=00000055 forward_b=00 ex_forward_b=00000055 store_data=00000055
+WB: rd=x0 data=00000000
+CPU WRITE: address=10003000 data=00000055
+MEM STORE DEBUG: mem_store_data=00000055
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+WB: rd=x0 data=00000000
+
+--------------------------------------------
+FINAL SOC RESULTS
+--------------------------------------------
+GPIO OUT  = 55
+TIMER IRQ  = 0
+MAC RESULT =                    0
+--------------------------------------------
+/tmp/full_soc_wave_tb.sv:251: $finish called at 315000 (1ps)
